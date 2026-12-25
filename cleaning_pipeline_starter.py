@@ -20,7 +20,8 @@ def clean_listings(df):
     log_step("2. re-posted listings", n, len(df))
 
     n = len(df)
-    for c in ["make", "body_type", "fuel", "transmission", "city"]:
+    cats = ["make", "body_type", "fuel", "transmission", "city", "seller_type"]
+    for c in cats:
         df[c] = df[c].str.strip()
     df["fuel"] = df["fuel"].str.title().replace({"Cng": "CNG"})
     df["transmission"] = df["transmission"].str.lower().map(
@@ -28,7 +29,7 @@ def clean_listings(df):
     df["city"] = df["city"].str.title().replace(
         {"Bangalore": "Bengaluru", "Bombay": "Mumbai", "Madras": "Chennai",
          "Calcutta": "Kolkata", "Gurgaon": "Gurugram", "New Delhi": "Delhi"})
-    cats = ["make", "body_type", "fuel", "transmission", "city"]
+    df["seller_type"] = df["seller_type"].str.title()
     df[cats] = df[cats].fillna("Unknown")
     log_step("3. fix labels", n, len(df))
 
@@ -67,8 +68,8 @@ def add_features(df):
     return df
 
 def encode_and_scale(df):
-    df = pd.get_dummies(df, columns=["make", "body_type", "fuel",
-                        "transmission", "city", "age_group"], dtype=int)
+    df = pd.get_dummies(df, columns=["make", "body_type", "fuel", "transmission",
+                        "city", "seller_type", "age_group"], dtype=int)
     for c in ["km_driven", "engine_cc", "mileage_kmpl", "car_age",
               "km_per_year", owner_col(df)]:
         df[c] = (df[c] - df[c].mean()) / df[c].std()
